@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beşinci Portre</title><meta name="description" content="1-4 kişilik tarayıcı korku oyunu. Beş bölüm, karlı bir gece.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' fill='%23a07a32'/%3E%3Crect x='9' y='6' width='14' height='20' fill='%23070403'/%3E%3Ccircle cx='13' cy='14' r='1.4' fill='%23d8b060'/%3E%3Ccircle cx='19' cy='14' r='1.4' fill='%23d8b060'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css"></head><body>
+<canvas id="c"></canvas>
+<div id="slats" class="ov"></div><div id="paint" class="ov"></div><div id="frost" class="ov"></div><div id="fade" class="ov"></div>
+<div id="hud" hidden>
+  <div id="goal"><b></b><span></span></div><div id="team"></div><div id="timer"></div><div id="dot"></div>
+  <div id="prompt"><kbd>E</kbd><span></span><i><u></u></i></div>
+  <div id="bars"><label>Pil</label><div class="bar"><u id="bat"></u></div><label>Nefes</label><div class="bar"><u id="sta"></u></div><label id="warml">Isı</label><div class="bar" id="warmr"><u id="warm"></u></div></div>
+  <div id="bag"></div><div id="mic"></div><div id="feed"></div><div id="big"></div><div id="spec"></div><div id="click" hidden>İçeri girmek için ekrana tıkla</div>
+  <input id="chat" maxlength="90" placeholder="Yaz, Enter ile gönder" hidden autocomplete="off">
+</div>
+<div id="note" class="panel" hidden><div class="paper"><p></p><small>Kapatmak için E</small></div></div>
+<div id="clockui" class="panel" hidden><canvas width="420" height="420"></canvas><div><kbd>A</kbd><kbd>D</kbd> saat &nbsp; <kbd>W</kbd><kbd>S</kbd> dakika &nbsp; <kbd>E</kbd> kur &nbsp; <kbd>Q</kbd> vazgeç</div></div>
+<div id="pick" class="panel" hidden><div class="pk"><h3></h3><ul></ul><p><kbd>W</kbd><kbd>S</kbd> seç &nbsp; <kbd>E</kbd> onayla &nbsp; <kbd>Q</kbd> vazgeç</p></div></div>
+<div id="story" hidden><div><small></small><h2></h2><em></em><div id="storyp"></div><p id="storyr"></p><button id="storyb" class="pri">Devam et</button><p id="storyw"></p></div></div>
+<div id="menu">
+  <div id="load"><h1>Beşinci Portre</h1><p id="loadt">Ev uyanıyor</p><div class="bar"><u id="loadb"></u></div></div>
+  <section id="main" hidden>
+    <h1>Beşinci Portre</h1><p class="sub">Beş bölümlük bir kış korkusu. Bu evde kimse ölmez, sadece çerçevelenir.</p>
+    <div id="invited" hidden>Bir eve davet edildin: <b></b></div>
+    <label for="name">Adın</label><input id="name" maxlength="14" placeholder="Misafir" autocomplete="off">
+    <label for="chap">Bölüm</label><select id="chap"></select>
+    <button id="bjoin0" class="pri" hidden>Davete katıl</button>
+    <button id="bhost" class="pri">Ev kur, arkadaşlarını çağır</button>
+    <div class="row"><input id="code" maxlength="6" placeholder="Oda kodu" autocomplete="off" aria-label="Oda kodu"><button id="bjoin">Katıl</button></div>
+    <button id="bsolo">Tek başına gir</button><div class="row"><button id="bset" class="txt">Ayarlar</button><button id="bhelp" class="txt">Nasıl oynanır</button></div><p id="err" role="alert"></p>
+  </section>
+  <aside id="rooms" hidden aria-labelledby="roomsh"><h2 id="roomsh">Açık evler</h2><ul id="rlist"></ul><p id="rst" class="fine" role="status"></p></aside>
+  <section id="lobby" hidden>
+    <h2>Kapının önündesiniz</h2><p class="sub" id="lsub"></p>
+    <div id="invite"><label for="link">Davet bağlantısı</label><div class="row"><input id="link" readonly><button id="bcopy">Kopyala</button></div><p>Oda kodu <b id="lcode"></b></p></div>
+    <div id="pub"><label><input id="spub" type="checkbox"> Açık evler listesinde göster</label><p class="fine" id="pubt"></p></div>
+    <ul id="plist"></ul><p id="lchap">Başlanacak bölüm: <b id="chap2"></b></p><button id="bstart" class="pri">İçeri girin</button><button id="bmic">Mikrofonu aç</button><p class="fine">Mikrofon isteğe bağlı. Açarsan sesin arkadaşlarına mesafeye göre gider ve ev kısa parçalarını oyun sırasında onların tarayıcısında tutup taklit edebilir. Hiçbir yere kaydedilmez, sekme kapanınca silinir.</p>
+    <button id="bleave" class="txt">Ayrıl</button>
+  </section>
+  <section id="sett" hidden><h2>Ayarlar</h2>
+    <label for="ssens">Fare hassasiyeti</label><input id="ssens" type="range" min=".3" max="3" step=".05"><label for="svol">Ses</label><input id="svol" type="range" min="0" max="1.2" step=".02"><label for="sbri">Parlaklık</label><input id="sbri" type="range" min=".6" max="2" step=".02">
+    <label for="sq">Görüntü kalitesi</label><select id="sq"><option value="0">Düşük (eski dizüstü)</option><option value="1">Orta</option><option value="2">Yüksek</option></select><p class="fine">Kalite değişikliği sayfa yenilenince geçerli olur.</p><button class="back pri">Geri</button></section>
+  <section id="help" hidden><h2>Nasıl oynanır</h2>
+    <p>Beş bölüm var. Her birinde canavar başka, kural başka. Kural bölüm başında yazar.</p>
+    <dl><dt>W A S D</dt><dd>Yürü</dd><dt>Shift</dt><dd>Koş (gürültü çıkarır)</dd><dt>C</dt><dd>Çömel (sessiz)</dd><dt>F</dt><dd>Fener</dd><dt>Sağ tık</dt><dd>Işığı odakla, pil yer</dd><dt>E</dt><dd>Etkileşim</dd><dt>G</dt><dd>İşaret fişeği at</dd><dt>V</dt><dd>Mikrofonu kapat / aç</dd><dt>T</dt><dd>Yazılı sohbet</dd></dl>
+    <p>Yakalanan arkadaşın kendi portresine hapsolur; portresine gidip E ile onu çıkarabilirsin. Karda üşürsen öksürürsün: ateşin, sobanın ya da yanan fenerin yanında ısın. Dört bölümde birer anı saklı, dördünü bulan başka bir son görür.</p><button class="back pri">Geri</button></section>
+  <section id="pause" hidden><h2>Duraklatıldı</h2><p class="sub">Ev beklemez, oyun arkanda sürüyor.</p><button id="bres" class="pri">Oyuna dön</button><button id="bset2">Ayarlar</button><button id="bquit" class="txt">Evi terk et</button></section>
+  <section id="end" hidden><h2></h2><div id="endp"></div><p class="sub"></p><ul id="elist"></ul><button id="bagain" class="pri">Yeniden gir</button><p id="endw" class="fine"></p><button id="bmenu" class="txt">Ana menü</button></section>
+</div>
+<script type="module" src="/src/main.js"></script></body></html>

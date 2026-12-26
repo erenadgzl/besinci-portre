@@ -1,0 +1,15 @@
+// node test/rooms.mjs  Açık evler listesi: görünme, katılma, canlı sayı, dolu, çıkarma, gizleme, sekme kapanınca düşme. Ayrı vitrin adları kullanır, gerçek listeyi kirletmez.
+import { launch, open } from './pw.mjs'; let bad = 0; const ok = (c, n) => { console.log(c ? 'TAMAM' : 'HATA ', n); if (!c) bad++; };
+const q = '?q=0&test=' + Math.random().toString(36).slice(2, 7), b = await launch(), P = await Promise.all(Array.from({ length: 6 }, () => open(b, q, { width: 1280, height: 720 }))), [h, a, c, d, e, h2] = P;
+const w = (p, f, arg, ms = 35000) => p.waitForFunction(f, arg, { timeout: ms }).then(() => 1, () => 0), txt = p => p.textContent('#rooms'), has = t => [t => document.querySelector('#rlist').textContent.includes(t), t];
+ok(await w(a, () => /açık ev yok/.test(document.querySelector('#rst').textContent)), 'boş liste yazısı'); await a.screenshot({ path: 'shots/rooms-empty.png' });
+await h.fill('#name', '<b>Deniz'); await h.click('#bhost'); ok(await w(h, () => /^Listede/.test(document.querySelector('#pubt').textContent)), 'oda listeye eklendi'); let t = Date.now(); ok(await w(a, ...has('<b>Deniz')), 'liste odayı gösterdi (' + (Date.now() - t) + ' ms), HTML kaçışlı'); 
+await h2.fill('#name', 'Mert'); await h2.click('#bhost'); ok(await w(a, ...has('Mert')), 'ikinci oda da listede'); await a.screenshot({ path: 'shots/rooms.png' }); await h.screenshot({ path: 'shots/rooms-host.png' });
+await a.setViewportSize({ width: 390, height: 800 }); await a.screenshot({ path: 'shots/rooms-narrow.png', fullPage: true }); await a.setViewportSize({ width: 1280, height: 720 });
+const jn = async (p, n) => { await p.fill('#name', n); await w(p, ...has('Deniz')); await p.click('#rlist li:has-text("Deniz") button'); return w(p, () => !document.querySelector('#lobby').hidden); };
+ok(await jn(c, 'Ayşe'), 'tek tıkla katıldı'); ok(await w(a, ...has('2/4')), 'kişi sayısı canlı güncellendi'); ok(await jn(d, 'Zeynep') && await jn(e, 'Can'), 'iki kişi daha'); ok(await w(a, () => [...document.querySelectorAll('#rlist button')].some(k => k.disabled && k.textContent === 'Dolu')), '4/4 olunca Dolu ve tıklanmaz');
+await h.click('#plist li:has-text("Can") .out'); ok(await w(e, () => /çıkardı/.test(document.querySelector('#err').textContent)), 'ev sahibi oyuncu çıkardı'); ok(await w(a, ...has('3/4')), 'sayı 3/4');
+await h.click('#bstart'); ok(await w(a, ...has('oyunda')), 'oyun başlayınca "oyunda"');
+await h2.uncheck('#spub'); ok(await w(a, () => !document.querySelector('#rlist').textContent.includes('Mert'), null, 6000), 'gizlenen oda listeden çıktı'); await h2.check('#spub'); ok(await w(a, ...has('Mert')), 'yeniden açılınca geri geldi');
+await h2.goto('about:blank'); t = Date.now(); ok(await w(a, () => !document.querySelector('#rlist').textContent.includes('Mert'), null, 20000), 'kapanan oda düştü ' + (Date.now() - t) + ' ms');
+const er = [...new Set(P.flatMap(p => p.errs))]; console.log(er.join('\n').slice(0, 1500) || 'konsol temiz', '\n', bad ? bad + ' hata' : 'HEPSİ GEÇTİ'); await b.close(); process.exit(bad ? 1 : 0);

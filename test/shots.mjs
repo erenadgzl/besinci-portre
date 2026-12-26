@@ -1,0 +1,18 @@
+// node test/shots.mjs <bölüm> [görünüm...]  -> shots/<bölüm>_<ad>.png
+import { launch, open } from './pw.mjs'; const l = +(process.argv[2] || 0), only = process.argv.slice(3);
+const V = [
+  { start: [28.6, 59, 0, .02], car: [28.6, 56.4, -2.2, -.1], board: [28.3, 36, 0, .02], lant: [28.7, 48.5, -.5, .05], cabin: [20.5, 35.5, .9, .05], cabinIn: [13.2, 30.2, 1.0, -.12], gate: [28, 9.5, 0, .08], man: [28.6, 50, 0, -.02], shed: [38, 40, -1.5, .02] },
+  { gallery: [15, 19.3, 0, -.03], foyer: [13, 25, -.7, 0], atelier: [15, 5.4, 0, -.02], out: [15, 25.6, 3.14, .05] },
+  { start: [30, 55, 0, .05], church: [30, 40.5, 0, .12], churchIn: [29, 34.6, 0, .02], houseIn: [12, 45.6, .9, -.1], lake: [16, 18, .35, 0], graves: [37, 25.6, -.35, -.05], mine: [12, 6.5, 0, 0], mon: [22, 40, .3, 0], houses: [24.5, 50, 1.0, .05] },
+  { start: [23, 37, 0, 0], main: [23, 30, 0, 0], pump: [6.6, 26, 1.4, -.05], chapel: [26, 21.8, -.9, -.02], lockers: [20, 21.6, .95, -.05], rubble: [23, 13.4, 0, 0], darkoff: [23, 28, 0, -.1], mon: [23, 24, 0, -.05], vein: [23, 10, 0, 0] },
+  { gallery: [15, 19.3, 0, .2], foyer: [13, 25, -.7, .25], atelier: [16.4, 4.6, .9, 0], fam: [0, 0, 0, 0], doll: [15, 17, 0, 0], sit: [0, 0, 0, 0] },
+][l];
+const b = await launch(), t0 = Date.now(), p = await open(b, `?test=1&gec=1&seed=5${process.env.Q ? '&q=' + process.env.Q : ''}`); const t1 = Date.now() - t0; if (l === 0 && !only.length) { await p.waitForTimeout(1000); await p.screenshot({ path: 'shots/menu.png' }); }
+await p.selectOption('#chap', '' + l); await p.click('#bsolo'); await p.waitForTimeout(400); if (!only.length) await p.screenshot({ path: `shots/${l}_card.png` }); await p.waitForFunction(() => __g.G.W && !__g.G.intro, null, { timeout: 30000 }); await p.evaluate(() => { __g.unpause(); __g.G.sim.mon.until = 1e9; __g.G.sim.tickStatues = () => { }; });
+await p.waitForTimeout(3000);
+for (const [k, v] of Object.entries(V)) {
+  if (only.length && !only.includes(k)) continue;
+  await p.evaluate(([v, k, l]) => { const g = __g, s = g.G.sim, me = g.me; Object.assign(me, { x: v[0], z: v[1], yaw: v[2], pitch: v[3], bat: 100, warm: 100, light: k !== 'darkoff' }); const m = s.mon; if (k === 'mon') { const d = 3.4; Object.assign(m, { x: v[0] - Math.sin(v[2]) * d, z: v[1] - Math.cos(v[2]) * d, yaw: v[2], st: 'stun', until: 1e9 }); setTimeout(() => { m.st = 'reveal'; }, 500); } if (k === 'man' || k === 'doll') s.stat.forEach((q, i) => { q.x = v[0] - .7 + i * 1.5; q.z = v[1] - 3.2 - i; q.yaw = 0; q.up = 1; }); if (k === 'lant') { s.W.done.lampsl1 = 1; s.dirty = true; } if (k === 'mine') { s.W.doors[g.M.DOORS.findIndex(d => d.lock === 'mine')].o = 1; s.dirty = true; } if (k === 'sit') { const q = g.M.byId.throne; s.W.step = 1; s.dirty = true; Object.assign(m, { kind: 'painter', st: 'sit', x: q.x, z: q.z, yaw: Math.atan2(q.fx, q.fz), form: 0, until: 1e9 }); Object.assign(me, { x: q.x + q.fx * 2.4, z: q.z + q.fz * 2.4, yaw: Math.atan2(q.fx, q.fz), pitch: -.05 }); } if (k === 'fam') { const q = g.M.PORTRAITS.find(q => q.fam === 0); Object.assign(me, { x: q.x + q.nx * 1.3, z: q.z + q.nz * 1.3, yaw: Math.atan2(q.nx, q.nz), pitch: 0 }); } }, [v, k, l]);
+  await p.waitForTimeout(1300); await p.screenshot({ path: `shots/${l}_${k}.png` });
+}
+console.log(l, 'açılış', t1, 'ms', JSON.stringify(await p.evaluate(async () => { let n = 0; const t = performance.now(); await new Promise(r => { const f = () => { n++; performance.now() - t < 1500 ? requestAnimationFrame(f) : r(); }; f(); }); return { built: __g.G.built, fps: Math.round(n / 1.5), calls: __g.R.info.render.calls, geo: __g.R.info.memory.geometries, tex: __g.R.info.memory.textures }; })), [...new Set(p.errs)].join('\n').slice(0, 1500) || 'konsol temiz'); await b.close();
