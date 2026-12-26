@@ -1,0 +1,13 @@
+// node test/mouse.mjs  Fare: kilitliyken döner, Esc sonrası reddedilen kilit kendiliğinden gelir, kilit hiç yokken de döner, kenarda sürekli döner, sınırlar.
+import { launch, open } from './pw.mjs'; let bad = 0; const ok = (c, n) => { console.log(c ? 'TAMAM' : 'HATA ', n); if (!c) bad++; }, S = ms => new Promise(r => setTimeout(r, ms));
+const b = await launch(), p = await open(b, '?test=1&q=0'), yaw = () => p.evaluate(() => __g.me.yaw), lk = () => p.evaluate(() => !!document.pointerLockElement);
+const turned = async (x0, x1) => { await p.mouse.move(x0, 360); await S(80); const a = await yaw(); await p.mouse.move(x1, 360, { steps: 5 }); await S(120); return Math.abs(await yaw() - a) > .05; };
+await p.click('#bsolo'); await p.waitForSelector('#storyb:not([hidden])', { timeout: 20000 }); await p.click('#storyb'); await p.waitForSelector('#hud:not([hidden])'); await S(500); await p.evaluate(() => { __g.G.sim.mon.st = 'gone'; __g.G.sim.mon.until = 1e9; __g.G.sim.tickStatues = () => { }; });
+ok(await lk(), 'kilitli başladı'); ok(await turned(600, 700), 'kilitliyken döner');
+// Chrome'un Esc bekleme süresini taklit et: 1300 ms boyunca red
+await p.evaluate(() => { const c = document.querySelector('#c'), o = c.requestPointerLock.bind(c); window.__o = o; document.exitPointerLock(); const t = performance.now(); window.__rej = 0; c.requestPointerLock = (...a) => performance.now() - t < 1300 + (window.__never || 0) ? (window.__rej++, Promise.reject(new DOMException('x', 'SecurityError'))) : o(...a); });
+await S(150); ok(await p.isVisible('#pause'), 'Esc duraklattı'); await p.click('#bres'); ok(!await lk(), 'ilk istek reddedildi'); ok(await turned(600, 700), 'kilit reddedilmişken de döner'); await S(1900); ok(await lk(), 'kilit kendiliğinden geldi (' + await p.evaluate(() => __rej) + ' red sonrası)'); ok(await turned(600, 700), 'sonra yine döner');
+// Kilit hiç verilmeyen ortam
+await p.evaluate(() => { window.__never = 1e9; document.exitPointerLock(); }); await S(150); await p.click('#bres'); await S(100); ok(await turned(600, 700), 'kilitsiz ortamda döner'); await p.mouse.move(1275, 360); await S(100); const a = await yaw(); await S(500); const c = await yaw(); ok(Math.abs(c - a) > .3, 'fare kenardayken dönmeye devam eder'); await p.mouse.move(640, 360); await S(100); const d = await yaw(); await S(400); ok(Math.abs(await yaw() - d) < .01, 'ortada durur');
+await p.keyboard.press('Escape'); ok(await p.isVisible('#pause'), 'kilitsizken Esc duraklatır'); await p.click('#bres'); await p.screenshot({ path: 'shots/mouse-free.png' });
+console.log([...new Set(p.errs)].join('\n') || 'konsol temiz', '\n', bad ? bad + ' hata' : 'HEPSİ GEÇTİ'); await b.close(); process.exit(bad ? 1 : 0);
